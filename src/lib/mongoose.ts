@@ -65,7 +65,7 @@ const RepairTicketSchema = new Schema({
   deviceBrand: { type: String, required: true },
   issue: [{ type: String }],
   notes: { type: String },
-  voiceNoteBlob: { type: Buffer },
+  voiceNoteBlob: { type: String },
   voiceNoteMimeType: { type: String },
   status: { type: String, required: true },
   technicianName: { type: String },

@@ -32,7 +32,7 @@ export interface RepairTicket {
   deviceBrand: string
   issue: string[]
   notes?: string
-  voiceNoteBlob?: ArrayBuffer
+  voiceNoteBlob?: string
   voiceNoteMimeType?: string
   status: TicketStatus
   technicianName?: string

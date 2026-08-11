@@ -72,10 +72,20 @@ export function TicketForm({ open, onClose, editingTicket, onSaved }: TicketForm
 
       // Existing voice note
       if (editingTicket.voiceNoteBlob && editingTicket.voiceNoteMimeType) {
-        const blob = new Blob([editingTicket.voiceNoteBlob], { type: editingTicket.voiceNoteMimeType })
-        setVoiceUrl(URL.createObjectURL(blob))
-        setVoiceBlob(blob)
-        setVoiceMimeType(editingTicket.voiceNoteMimeType)
+        try {
+          const byteCharacters = atob(editingTicket.voiceNoteBlob)
+          const byteNumbers = new Array(byteCharacters.length)
+          for (let i = 0; i < byteCharacters.length; i++) {
+            byteNumbers[i] = byteCharacters.charCodeAt(i)
+          }
+          const byteArray = new Uint8Array(byteNumbers)
+          const blob = new Blob([byteArray], { type: editingTicket.voiceNoteMimeType })
+          setVoiceUrl(URL.createObjectURL(blob))
+          setVoiceBlob(blob)
+          setVoiceMimeType(editingTicket.voiceNoteMimeType)
+        } catch (err) {
+          console.error("Failed to decode voice note", err)
+        }
       }
     } else {
       resetForm()
@@ -102,9 +112,18 @@ export function TicketForm({ open, onClose, editingTicket, onSaved }: TicketForm
     setSaving(true)
 
     try {
-      let voiceNoteBlob: ArrayBuffer | undefined
+      let voiceNoteBlob: string | undefined
       if (voiceBlob) {
-        voiceNoteBlob = await voiceBlob.arrayBuffer()
+        voiceNoteBlob = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader()
+          reader.onloadend = () => {
+            const result = reader.result as string
+            const base64String = result.includes(',') ? result.split(',')[1] : result
+            resolve(base64String)
+          }
+          reader.onerror = reject
+          reader.readAsDataURL(voiceBlob)
+        })
       }
 
       if (isEdit && editingTicket?.id) {
